@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NIDS | Intrusion Detection Dashboard</title>
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --border: #1f2937;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --accent: #38bdf8;
+            --normal: #22c55e;
+            --attack: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #020617, #0f172a);
+            font-family: "Segoe UI", Inter, system-ui, sans-serif;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 880px;
+            padding: 32px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        input, select {
+            width: 100%;
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .actions {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .threshold {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        button {
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #020617;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            margin-top: 28px;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .result.normal {
+            border-left: 6px solid var(--normal);
+        }
+
+        .result.attack {
+            border-left: 6px solid var(--attack);
+        }
+
+        .status {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .status.normal {
+            color: var(--normal);
+        }
+
+        .status.attack {
+            color: var(--attack);
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .footer {
+            margin-top: 18px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-align: right;
+        }
+
+        .prob-bar {
+            margin-top: 12px;
+        }
+
+        .prob-track {
+            width: 100%;
+            height: 10px;
+            background: #020617;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .prob-fill {
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .prob-fill.normal {
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+        }
+
+        .prob-fill.attack {
+            background: linear-gradient(90deg, #dc2626, #ef4444);
+        }
+
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+    <h1>Network Intrusion Detection System</h1>
+    <div class="subtitle">Machine-Learning–based real-time network flow analysis</div>
+
+
+    <form method="post" class="card">
+        <label style="margin-bottom:6px;">Input Mode</label>
+        <select name="input_mode" style="margin-bottom:18px;">
+            <option value="form" {% if input_mode == "form" %}selected{% endif %}>Form / Scenario</option>
+            <option value="json" {% if input_mode == "json" %}selected{% endif %}>Raw JSON</option>
+        </select>
+
+
+        <label style="margin-bottom:6px;">Traffic Scenario</label>
+        <select name="scenario" style="margin-bottom:18px;">
+            <option value="">Custom (Manual)</option>
+            <option value="normal" {% if scenario == "normal" %}selected{% endif %}>Normal Web Browsing</option>
+            <option value="dos" {% if scenario == "dos" %}selected{% endif %}>DoS Attack</option>
+            <option value="probe" {% if scenario == "probe" %}selected{% endif %}>Port Scan</option>
+            <option value="bruteforce" {% if scenario == "bruteforce" %}selected{% endif %}>Brute Force Login</option>
+        </select>
+
+
+        <div class="grid">
+            <div>
+                <label>Protocol</label>
+                <select name="protocol_type">
+                    <option value="tcp" {% if form_data.get("protocol_type") == "tcp" %}selected{% endif %}>TCP</option>
+                    <option value="udp" {% if form_data.get("protocol_type") == "udp" %}selected{% endif %}>UDP</option>
+                    <option value="icmp" {% if form_data.get("protocol_type") == "icmp" %}selected{% endif %}>ICMP</option>
+                </select>
+
+            </div>
+
+            <div>
+                <label>Service</label>
+                <input name="service" value="{{ form_data.get('service', 'http') }}">
+            </div>
+
+            <div>
+                <label>Flag</label>
+                <input name="flag" value="{{ form_data.get('flag', 'SF') }}">
+            </div>
+
+            <div>
+                <label>Duration</label>
+                <input name="duration" value="{{ form_data.get('duration', 0) }}">
+            </div>
+
+            <div>
+                <label>Source Bytes</label>
+                <input name="src_bytes" value="{{ form_data.get('src_bytes', 0) }}">
+            </div>
+
+            <div>
+                <label>Destination Bytes</label>
+                <input name="dst_bytes" value="{{ form_data.get('dst_bytes', 0) }}">
+            </div>
+
+            <div>
+                <label>Connection Count</label>
+                <input name="count" value="{{ form_data.get('count', 0) }}">
+            </div>
+
+            <div>
+                <label>Service Count</label>
+                <input name="srv_count" value="{{ form_data.get('srv_count', 0) }}">
+            </div>
+
+            <div>
+                <label>Same Service Rate</label>
+                <input name="same_srv_rate" value="{{ form_data.get('same_srv_rate', 1.0) }}">
+            </div>
+
+            <div>
+                <label>Different Service Rate</label>
+                <input name="diff_srv_rate" value="{{ form_data.get('diff_srv_rate', 0.0) }}">
+            </div>
+
+        </div>
+
+        <div style="margin-top:18px;">
+            <label>Raw JSON Input</label>
+            <textarea name="json_input"
+                placeholder='Paste network flow JSON here'
+                style="width:100%;height:140px;
+                    background:#020617;
+                    color:var(--text);
+                    border:1px solid var(--border);
+                    border-radius:8px;
+                    padding:10px;
+                    font-family:monospace;">{{ raw_json }}
+            </textarea>
+
+        </div>
+
+
+        <div class="actions">
+            <div class="threshold">
+                Threshold
+                <input name="threshold" value="{{ request.form.get('threshold', 0.5) }}" style="width:70px;">
+            </div>
+            <button type="submit">Analyze Flow</button>
+        </div>
+    </form>
+
+
+    {% if result %}
+    <div class="result {{ 'attack' if result.is_attack else 'normal' }}">
+        <div class="status {{ 'attack' if result.is_attack else 'normal' }}">
+            {{ "ATTACK DETECTED" if result.is_attack else "NORMAL TRAFFIC" }}
+        </div>
+        <div class="meta">
+            Attack Probability: {{ result.attack_probability }}<br>
+            Attack Type: {{ result.attack_type }}<br>
+            {% if result.attack_type_confidence %}
+            Confidence: {{ result.attack_type_confidence }}
+            {% endif %}
+        </div>
+
+        <div class="prob-bar">
+            <div class="prob-track">
+                <div class="prob-fill {{ 'attack' if result.is_attack else 'normal' }}"
+                    style="width: {{ (result.attack_probability * 100) | round(1) }}%;">
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+
+    {% if logs %}
+    <div class="card" style="margin-top: 24px;">
+        <h3 style="margin-bottom: 12px;">Recent Detections</h3>
+        <table style="width:100%; font-size:0.8rem; border-collapse: collapse;">
+            <thead>
+            <tr style="color: var(--muted); text-align:left;">
+                <th>Event</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for line in logs %}
+            <tr>
+                <td style="padding:6px 0; border-bottom:1px solid var(--border);">
+                    {{ line }}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+
+    <div class="footer">
+        NIDS Demo • Flask + ML
+    </div>
+</div>
+</body>
+</html>

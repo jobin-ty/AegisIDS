@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-300">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}AegisIDS{% endblock %}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+
+    <style>
+        body {
+                font-family: 'Sora', sans-serif;
+            }
+
+        /* Page fade animation */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+<!-- Loading Screen -->
+<div id="loader" class="fixed inset-0 bg-white dark:bg-slate-950 flex items-center justify-center z-50">
+    <div class="text-center space-y-4">
+        <div class="text-2xl font-semibold">
+            Aegis<span class="text-blue-600">IDS</span>
+        </div>
+        <div class="text-sm text-slate-500 dark:text-slate-400">
+            Initializing threat intelligence engine...
+        </div>
+        <div class="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="text-xl font-semibold tracking-tight">
+            Aegis<span class="text-blue-600">IDS</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+            <a href="/" class="hover:text-blue-600 transition">Home</a>
+            <a href="/dashboard" class="hover:text-blue-600 transition">Dashboard</a>
+            <a href="/metrics" class="hover:text-blue-600 transition">Metrics</a>
+            <a href="/architecture" class="hover:text-blue-600 transition">Architecture</a>
+
+            <button onclick="toggleTheme()" 
+                class="px-3 py-1 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition transform hover:-translate-y-0.5 hover:shadow-xl">
+                Toggle
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="fade-in transition-all duration-500">
+    {% block content %}{% endblock %}
+</main>
+
+<script>
+    function toggleTheme() {
+        const html = document.documentElement;
+        html.classList.toggle('dark');
+        localStorage.setItem(
+            'theme',
+            html.classList.contains('dark') ? 'dark' : 'light'
+        );
+    }
+
+    // Load saved theme
+    (function () {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    })();
+
+    // Remove loader after page load
+    window.addEventListener("load", function() {
+        const loader = document.getElementById("loader");
+        loader.style.opacity = "0";
+        loader.style.transition = "opacity 0.4s ease";
+        setTimeout(() => loader.style.display = "none", 400);
+    });
+
+    const reveals = document.querySelectorAll(".reveal");
+
+    function revealOnScroll() {
+        reveals.forEach(el => {
+            const windowHeight = window.innerHeight;
+            const elementTop = el.getBoundingClientRect().top;
+
+            if (elementTop < windowHeight - 100) {
+                el.classList.add("active");
+            }
+        });
+    }
+
+    window.addEventListener("scroll", revealOnScroll);
+    window.addEventListener("load", revealOnScroll);
+
+    const canvas = document.getElementById('particles');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2 + 1,
+                d: Math.random() * 0.5
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(59,130,246,0.1)";
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                p.y -= p.d;
+                if (p.y < 0) p.y = canvas.height;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    document.querySelectorAll(".counter").forEach(counter => {
+        const target = parseFloat(counter.getAttribute("data-target"));
+        let count = 0;
+        const increment = target / 100;
+
+        function update() {
+            count += increment;
+            if (count < target) {
+                counter.innerText = count.toFixed(1);
+                requestAnimationFrame(update);
+            } else {
+                counter.innerText = target;
+            }
+        }
+
+        update();
+    });
+</script>
+
+</body>
+</html>

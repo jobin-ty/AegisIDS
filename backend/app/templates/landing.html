@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}AegisIDS | AI-Powered Intrusion Detection{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden py-32">
+    <!-- Abstract gradient glow -->
+    <div class="absolute inset-0 -z-10">
+        <div class="absolute top-[-150px] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-blue-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-[-200px] right-[-100px] w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-6 text-center space-y-8">
+
+        <div class="text-sm uppercase tracking-widest text-blue-600 font-medium">
+            AI Security Platform
+        </div>
+
+        <h1 class="text-5xl md:text-6xl font-semibold tracking-tight leading-tight">
+            Intelligent Network
+            <span class="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">
+                Threat Detection
+            </span>
+        </h1>
+
+        <p class="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            AegisIDS applies machine learning to identify, classify, and analyze malicious network traffic with precision and reliability.
+        </p>
+
+        <div class="flex justify-center gap-4 pt-6">
+            <a href="/dashboard"
+               class="px-7 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
+                Launch Dashboard
+            </a>
+
+            <a href="/architecture"
+               class="px-7 py-3 border border-slate-300 dark:border-slate-700 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                View Architecture
+            </a>
+        </div>
+
+    </div>
+
+    <div class="absolute inset-0 -z-20 pointer-events-none">
+        <canvas id="particles"></canvas>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-20 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-8">
+
+        <div class="p-6 rounded-xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <h3 class="font-semibold text-lg mb-2">Binary + Multiclass Detection</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">
+                First determines attack presence, then classifies the specific intrusion category.
+            </p>
+        </div>
+
+        <div class="p-6 rounded-xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <h3 class="font-semibold text-lg mb-2">NSL-KDD Trained Model</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">
+                Built using the NSL-KDD dataset and Random Forest models for robust detection performance.
+            </p>
+        </div>
+
+        <div class="p-6 rounded-xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <h3 class="font-semibold text-lg mb-2">Real-Time Inference API</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">
+                RESTful API endpoints allow integration into larger monitoring systems.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- Performance Highlight -->
+<section class="py-20 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-6 text-center space-y-8">
+        <h2 class="text-3xl font-semibold">Model Performance</h2>
+
+        <div class="grid md:grid-cols-3 gap-8 text-center">
+            <div>
+                <div class="text-3xl font-semibold text-blue-600 counter" data-target="99.9">0</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400">Validation Accuracy</div>
+            </div>
+            <div>
+                <div class="text-3xl font-semibold text-blue-600">0.97+</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400">ROC-AUC</div>
+            </div>
+            <div>
+                <div class="text-3xl font-semibold text-blue-600">6</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400">Attack Categories</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-12 border-t border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500 dark:text-slate-400">
+    © 2026 AegisIDS • AI-Based Intrusion Detection Platform
+</footer>
+
+{% endblock %}
