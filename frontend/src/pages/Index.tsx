@@ -1,3 +1,4 @@
+import { predict } from "@/lib/api";
 import { useState, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 import LoadingScreen from "@/components/LoadingScreen";

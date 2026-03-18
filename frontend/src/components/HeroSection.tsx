@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 
 const ParticleField = () => {
   return (
@@ -29,6 +30,7 @@ const ParticleField = () => {
 };
 
 const HeroSection = () => {
+  const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -126,16 +128,22 @@ const HeroSection = () => {
             className="flex flex-col sm:flex-row gap-4 justify-center mb-20"
           >
             <button
+              onClick={() => navigate("/dashboard")}
               data-cursor-hover
               className="px-7 py-3 rounded-md bg-primary text-primary-foreground font-medium text-sm tracking-wide
-                         hover:shadow-[0_0_25px_hsl(170_80%_50%/0.2)] transition-all duration-300 hover:brightness-110"
+                        hover:shadow-[0_0_25px_hsl(170_80%_50%/0.2)] transition-all duration-300 hover:brightness-110"
             >
               Launch Dashboard
             </button>
             <button
+              onClick={() =>
+                document.getElementById("architecture")?.scrollIntoView({
+                  behavior: "smooth",
+                })
+              }
               data-cursor-hover
               className="px-7 py-3 rounded-md border-glow bg-secondary/40 text-secondary-foreground font-medium text-sm tracking-wide
-                         hover:border-primary/30 hover:bg-secondary/60 transition-all duration-300"
+                        hover:border-primary/30 hover:bg-secondary/60 transition-all duration-300"
             >
               View Architecture
             </button>

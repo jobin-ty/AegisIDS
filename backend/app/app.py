@@ -32,9 +32,8 @@ from ml.infer import infer_single
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app)
 
-app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 # -------------------------
 # Logging configuration
@@ -89,26 +88,25 @@ def predict():
     if not request.is_json:
         return jsonify({"error": "Request must be JSON"}), 400
 
-    sample = request.get_json()
-    client_ip = request.remote_addr
+    data = request.get_json()
 
-    # -------------------------
-    # Threshold handling
-    # -------------------------
-    try:
-        threshold = float(request.args.get("threshold", 0.5))
-        if not 0.0 < threshold < 1.0:
-            raise ValueError
-    except ValueError:
+    # Extract correctly
+    features = data.get("features", {})
+    threshold = data.get("threshold", 0.5)
+
+    # Validate threshold
+    if not isinstance(threshold, (int, float)) or not (0.0 < threshold < 1.0):
         return jsonify({
             "error": "Invalid threshold",
-            "details": "Threshold must be a float between 0 and 1"
+            "details": "Threshold must be between 0 and 1"
         }), 400
 
-    try:
-        result = infer_single(sample, threshold=threshold)
+    client_ip = request.remote_addr
 
-        # Log detection result WITH threshold
+    try:
+        result = infer_single(features, threshold=threshold)
+
+        # Logging (unchanged)
         logger.info(
             f"IP={client_ip} | "
             f"threshold={threshold:.2f} | "
@@ -117,16 +115,17 @@ def predict():
             f"type={result['attack_type']}"
         )
 
-        for handler in logger.handlers:
-            handler.flush()
+        # ✅ FIX: Return correct format for frontend
+        probability = result.get("attack_probability", 0.0)
 
-
-        return jsonify(result)
+        return jsonify({
+            "is_attack": result.get("is_attack", False),
+            "probability": probability,  # 🔥 renamed
+            "attack_type": result.get("attack_type", "unknown"),
+            "confidence": abs(probability - 0.5) * 2  # 0–1 scale
+        })
 
     except Exception as e:
-        logger.error(
-            f"IP={client_ip} | inference_failed | error={str(e)}"
-        )
         return jsonify({
             "error": "Inference failed",
             "details": str(e)

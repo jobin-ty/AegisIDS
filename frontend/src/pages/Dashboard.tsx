@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
+import { predictFlow } from "@/lib/api";
 import {
   ArrowLeft, Shield, Activity, AlertTriangle, CheckCircle, Send,
   Gauge, Eye, Zap, Clock, ShieldAlert, ShieldCheck, BarChart3, Terminal
@@ -63,31 +64,68 @@ const Dashboard = () => {
     setResult(null);
   };
 
-  const analyzeFlow = () => {
+  const analyzeFlow = async () => {
+
     setAnalyzing(true);
     setResult(null);
-    setTimeout(() => {
-      const isAttack = scenario > 0;
-      const types = ["normal", "DoS", "Probe", "R2L"];
-      const probs = [0.12, 0.66, 0.80, 0.45];
-      const confs = [0.88, 0.39, 0.72, 0.31];
+
+    try {
+
+      let sample;
+
+      if (inputMode === "json") {
+
+        sample = JSON.parse(rawJson);
+
+      } else {
+
+        sample = {
+          protocol_type: formData.protocol.toLowerCase(),
+          service: formData.service,
+          flag: formData.flag,
+          duration: formData.duration,
+          src_bytes: formData.src_bytes,
+          dst_bytes: formData.dst_bytes,
+          count: formData.conn_count,
+          srv_count: formData.srv_count,
+          same_srv_rate: formData.same_srv_rate,
+          diff_srv_rate: formData.diff_srv_rate,
+        };
+
+      }
+
+      const response = await predictFlow(sample, threshold);
+
       setResult({
-        is_attack: isAttack,
-        probability: probs[scenario],
-        attack_type: types[scenario],
-        confidence: confs[scenario],
+        is_attack: response.is_attack,
+        probability: response.probability,   // ✅ FIXED
+        attack_type: response.attack_type,
+        confidence: response.confidence ?? 0 // ✅ FIXED
       });
+
       setDetections(prev => [{
         time: new Date().toISOString().replace("T", " ").slice(0, 23),
-        level: isAttack ? "WARN" : "INFO",
+        level: response.is_attack ? "WARN" : "INFO",
         ip: "127.0.0.1",
         threshold,
-        is_attack: isAttack,
-        prob: probs[scenario],
-        type: types[scenario],
+        is_attack: response.is_attack,
+        prob: response.probability,
+        type: response.attack_type,
       }, ...prev]);
+
+    }
+    catch (err) {
+
+      console.error(err);
+      alert("Inference failed. Check backend connection.");
+
+    }
+    finally {
+
       setAnalyzing(false);
-    }, 1200);
+
+    }
+
   };
 
   const stats = useMemo(() => {
@@ -342,13 +380,13 @@ const Dashboard = () => {
                         <div>
                           <div className="flex justify-between text-xs font-mono text-muted-foreground mb-1.5">
                             <span>Probability</span>
-                            <span>{(result.probability * 100).toFixed(1)}%</span>
+                            <span>{((result.probability ?? 0) * 100).toFixed(0)}%</span>
                           </div>
                           <div className="h-2.5 bg-secondary rounded-full overflow-hidden">
                             <motion.div
                               className={`h-full rounded-full ${result.is_attack ? "bg-destructive" : "bg-primary"}`}
                               initial={{ width: 0 }}
-                              animate={{ width: `${result.probability * 100}%` }}
+                              animate={{ width: `${(result.probability ?? 0) * 100}%` }}
                               transition={{ duration: 1, ease: "easeOut" }}
                             />
                           </div>
@@ -441,10 +479,12 @@ const Dashboard = () => {
                     <div className="w-16 h-1.5 bg-secondary rounded-full overflow-hidden hidden lg:block">
                       <div
                         className={`h-full rounded-full ${d.is_attack ? "bg-destructive" : "bg-primary/50"}`}
-                        style={{ width: `${d.prob * 100}%` }}
+                        style={{ width: `${(d.prob ?? 0) * 100}%` }}
                       />
                     </div>
-                    <span className="text-muted-foreground w-12 text-right">{d.prob.toFixed(2)}</span>
+                    <span className="text-muted-foreground w-12 text-right">
+                      {(d.prob ?? 0).toFixed(2)}
+                    </span>
                   </div>
                 </motion.div>
               ))}
